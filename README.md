@@ -58,6 +58,7 @@ Usage:
   ping        HTTP latency check (like ping, but for URLs)
   rdns        Reverse DNS lookup for an IP address
   sshlist     List configured SSH hosts from ~/.ssh/config
+  sshpub      Derive the public SSH key from a private key
   subnet      Calculate subnet details (network, broadcast, host range)
   tcpcheck    Check TCP port connectivity
 
@@ -297,6 +298,28 @@ orbx subnet 192.168.1.10 0xffffff00
 
 # IPv6
 orbx subnet 2001:db8::/64
+```
+
+## SSH Public Key
+
+Derives the public key from an SSH private key, in the same format as a `.pub` file. Reads OpenSSH, PEM and PKCS#8 keys (`op read` returns PKCS#8 by default) from `--file` or stdin — never as an argument, so the key does not end up in shell history.
+
+For an encrypted key, orbx asks for the passphrase on the terminal (`/dev/tty`), so a piped key still works. The prompt goes to stderr and stdout only carries the key.
+
+> **Note:** The comment stored in the private key is not read back, pass `--comment` to add one. The passphrase prompt is not supported on Windows.
+
+```bash
+# Print the public key
+orbx sshpub --file ~/.ssh/id_ed25519
+
+# Add a comment and save it as a .pub file
+orbx sshpub --file ~/.ssh/id_ed25519 --comment me@mac --out ~/.ssh/id_ed25519.pub
+
+# SHA256 fingerprint only, as ssh-keygen -l shows it
+orbx sshpub --file ~/.ssh/id_ed25519 --fingerprint
+
+# Key from 1Password
+op read "op://Private/GitHub/private key?ssh-format=openssh" | orbx sshpub
 ```
 
 ## Requirements
