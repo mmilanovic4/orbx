@@ -1,12 +1,17 @@
 package encodingutil
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
 
 	"github.com/mmilanovic4/orbx/internal/sysutil"
 )
+
+// ErrNoInput is returned by GetInputData when there is no file, no text
+// and stdin is a terminal.
+var ErrNoInput = errors.New("no input provided")
 
 func GetInputData(text string, file string) ([]byte, error) {
 	// 1. File
@@ -37,5 +42,5 @@ func GetInputData(text string, file string) ([]byte, error) {
 	}
 
 	// Nothing provided
-	return nil, fmt.Errorf("no input provided")
+	return nil, ErrNoInput
 }
